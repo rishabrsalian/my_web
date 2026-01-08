@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rishab Rithesh Salian | 3D Portfolio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap');
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            background-color: #050510;
+            color: #e0e0e0;
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* 3D Canvas Container */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #000000 100%);
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .nav-link {
+            position: relative;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: #00ffcc;
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .active-link {
+            color: #00ffcc;
+        }
+        
+        .active-link::after {
+            width: 100%;
+        }
+
+        /* Page Transitions */
+        .page-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            padding-top: 80px; /* Space for fixed header */
+            min-height: 100vh;
+        }
+
+        .page-section.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00ffcc;
+        }
+
+        /* Tech skill tags */
+        .skill-tag {
+            transition: all 0.3s ease;
+        }
+        .skill-tag:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+            border-color: #00ffcc;
+            color: #00ffcc;
+        }
+
+        /* Neon Glow Text */
+        .neon-text {
+            text-shadow: 0 0 5px rgba(0, 255, 204, 0.5), 0 0 10px rgba(0, 255, 204, 0.3);
+        }
+    </style>
+</head>
+<body class="text-gray-300">
+
+    <!-- 3D Background -->
+    <div id="canvas-container"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-card border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex-shrink-0 cursor-pointer" onclick="navigateTo('home')">
+                    <span class="text-2xl font-bold text-white brand-font tracking-wider">RISHAB<span class="text-teal-400">.DEV</span></span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a onclick="navigateTo('home')" id="nav-home" class="nav-link active-link text-white hover:text-teal-400 px-3 py-2 rounded-md text-lg font-medium">Home</a>
+                        <a onclick="navigateTo('resume')" id="nav-resume" class="nav-link text-gray-300 hover:text-teal-400 px-3 py-2 rounded-md text-lg font-medium">Resume</a>
+                        <a onclick="navigateTo('contact')" id="nav-contact" class="nav-link text-gray-300 hover:text-teal-400 px-3 py-2 rounded-md text-lg font-medium">Contact</a>
+                    </div>
+                </div>
+                <div class="-mr-2 flex md:hidden">
+                    <!-- Mobile menu button -->
+                    <button onclick="toggleMobileMenu()" type="button" class="bg-gray-800 inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-white">
+                        <span class="sr-only">Open main menu</span>
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="md:hidden hidden glass-card" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a onclick="navigateTo('home'); toggleMobileMenu()" class="text-gray-300 hover:text-teal-400 block px-3 py-2 rounded-md text-base font-medium">Home</a>
+                <a onclick="navigateTo('resume'); toggleMobileMenu()" class="text-gray-300 hover:text-teal-400 block px-3 py-2 rounded-md text-base font-medium">Resume</a>
+                <a onclick="navigateTo('contact'); toggleMobileMenu()" class="text-gray-300 hover:text-teal-400 block px-3 py-2 rounded-md text-base font-medium">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HOME SECTION -->
+    <div id="home" class="page-section active flex items-center justify-center">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6 animate-fade-in-up">
+                    <div class="inline-block px-4 py-1 rounded-full border border-teal-500/30 bg-teal-500/10 text-teal-400 font-mono text-sm mb-4">
+                        <i class="fas fa-code mr-2"></i>B.Tech Student & Developer
+                    </div>
+                    <h1 class="text-5xl md:text-7xl font-bold text-white leading-tight neon-text">
+                        Hello, I'm <br>
+                        <span class="text-teal-400">Rishab Salian</span>
+                    </h1>
+                    <p class="text-xl text-gray-400 max-w-lg leading-relaxed">
+                        A motivated engineering student based in Mangaluru with a passion for C++, Python, and building the future of the web.
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-4">
+                        <button onclick="navigateTo('contact')" class="px-8 py-3 bg-teal-500 hover:bg-teal-600 text-black font-bold rounded shadow-[0_0_20px_rgba(20,184,166,0.5)] transition-all transform hover:scale-105">
+                            Hire Me
+                        </button>
+                        <button onclick="navigateTo('resume')" class="px-8 py-3 bg-transparent border border-gray-600 hover:border-white text-white font-bold rounded transition-all transform hover:scale-105">
+                            View Work
+                        </button>
+                    </div>
+                    
+                    <div class="flex gap-6 pt-8 text-2xl text-gray-400">
+                        <a href="mailto:rishabrsalian3@gmail.com" class="hover:text-teal-400 transition-colors"><i class="fas fa-envelope"></i></a>
+                        <a href="#" class="hover:text-teal-400 transition-colors"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" class="hover:text-teal-400 transition-colors"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+                
+                <!-- 3D visual space holder - the canvas covers the background, this helps center layout -->
+                <div class="hidden md:block h-96 relative">
+                    <!-- Decorative HUD elements -->
+                    <div class="absolute top-0 right-0 w-32 h-32 border-t-2 border-r-2 border-teal-500/50 rounded-tr-3xl"></div>
+                    <div class="absolute bottom-0 left-0 w-32 h-32 border-b-2 border-l-2 border-teal-500/50 rounded-bl-3xl"></div>
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
+                        <div class="text-6xl text-teal-500/20 font-bold brand-font">SYSTEM</div>
+                        <div class="text-6xl text-teal-500/20 font-bold brand-font">ONLINE</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESUME SECTION -->
+    <div id="resume" class="page-section">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold text-white mb-4 neon-text">My Journey</h2>
+                <div class="h-1 w-24 bg-teal-500 mx-auto"></div>
+            </div>
+
+            <!-- Education Grid -->
+            <h3 class="text-2xl font-bold text-white mb-6 flex items-center"><i class="fas fa-graduation-cap text-teal-400 mr-3"></i> Education</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+                <!-- College -->
+                <div class="glass-card p-6 rounded-xl hover:bg-white/5 transition-all">
+                    <div class="text-teal-400 text-sm font-mono mb-2">2025 - Present</div>
+                    <h4 class="text-xl font-bold text-white mb-1">Bachelor of Technology</h4>
+                    <p class="text-gray-300 font-medium">St. Aloysius College</p>
+                    <p class="text-gray-500 text-sm mt-2">Computer / Information Science</p>
+                </div>
+                <!-- 12th -->
+                <div class="glass-card p-6 rounded-xl hover:bg-white/5 transition-all">
+                    <div class="text-teal-400 text-sm font-mono mb-2">2023 - 2025</div>
+                    <h4 class="text-xl font-bold text-white mb-1">Higher Secondary (12th)</h4>
+                    <p class="text-gray-300 font-medium">Amrita Vidyalayam, Pune</p>
+                    <div class="mt-3 inline-block bg-teal-500/20 text-teal-300 px-3 py-1 rounded text-sm font-bold">92%</div>
+                </div>
+                <!-- 10th -->
+                <div class="glass-card p-6 rounded-xl hover:bg-white/5 transition-all">
+                    <div class="text-teal-400 text-sm font-mono mb-2">2021 - 2023</div>
+                    <h4 class="text-xl font-bold text-white mb-1">Secondary School (10th)</h4>
+                    <p class="text-gray-300 font-medium">Manipal School, Mangaluru</p>
+                    <div class="mt-3 inline-block bg-teal-500/20 text-teal-300 px-3 py-1 rounded text-sm font-bold">95%</div>
+                </div>
+            </div>
+
+            <!-- Skills & Achievements Flex -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
+                <!-- Technical Skills -->
+                <div>
+                    <h3 class="text-2xl font-bold text-white mb-6 flex items-center"><i class="fas fa-microchip text-teal-400 mr-3"></i> Technical Arsenal</h3>
+                    <div class="glass-card p-8 rounded-xl h-full">
+                        <div class="mb-6">
+                            <p class="text-gray-400 mb-2 font-mono">LANGUAGES</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="skill-tag px-4 py-2 border border-gray-600 rounded bg-gray-800/50 text-gray-300">C</span>
+                                <span class="skill-tag px-4 py-2 border border-gray-600 rounded bg-gray-800/50 text-gray-300">C++</span>
+                                <span class="skill-tag px-4 py-2 border border-gray-600 rounded bg-gray-800/50 text-gray-300">Python</span>
+                                <span class="skill-tag px-4 py-2 border border-gray-600 rounded bg-gray-800/50 text-gray-300">HTML5</span>
+                                <span class="skill-tag px-4 py-2 border border-gray-600 rounded bg-gray-800/50 text-gray-300">CSS3</span>
+                            </div>
+                        </div>
+                        <div class="mb-6">
+                            <p class="text-gray-400 mb-2 font-mono">TOOLS</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="skill-tag px-4 py-2 border border-gray-600 rounded bg-gray-800/50 text-gray-300">VS Code</span>
+                                <span class="skill-tag px-4 py-2 border border-gray-600 rounded bg-gray-800/50 text-gray-300">Git</span>
+                                <span class="skill-tag px-4 py-2 border border-gray-600 rounded bg-gray-800/50 text-gray-300">MS Office</span>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-gray-400 mb-2 font-mono">CORE</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="skill-tag px-4 py-2 border border-gray-600 rounded bg-gray-800/50 text-gray-300">Data Structures</span>
+                                <span class="skill-tag px-4 py-2 border border-gray-600 rounded bg-gray-800/50 text-gray-300">Engineering Math</span>
+                                <span class="skill-tag px-4 py-2 border border-gray-600 rounded bg-gray-800/50 text-gray-300">Basic Electronics</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Achievements -->
+                <div>
+                    <h3 class="text-2xl font-bold text-white mb-6 flex items-center"><i class="fas fa-trophy text-teal-400 mr-3"></i> Achievements</h3>
+                    <div class="glass-card p-8 rounded-xl h-full space-y-4">
+                        <div class="flex items-start">
+                            <i class="fas fa-medal text-yellow-500 mt-1 mr-3"></i>
+                            <div>
+                                <h5 class="text-white font-bold">Inter-School Science Exhibition Winner</h5>
+                                <p class="text-gray-400 text-sm">2024</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-rocket text-red-500 mt-1 mr-3"></i>
+                            <div>
+                                <h5 class="text-white font-bold">NASA Space Apps Challenge</h5>
+                                <p class="text-gray-400 text-sm">Local Pre-qualifier Participant</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-certificate text-blue-400 mt-1 mr-3"></i>
+                            <div>
+                                <h5 class="text-white font-bold">Digital Marketing Certified</h5>
+                                <p class="text-gray-400 text-sm">PIIDM, Pune</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-user-shield text-green-500 mt-1 mr-3"></i>
+                            <div>
+                                <h5 class="text-white font-bold">NCC Cadet</h5>
+                                <p class="text-gray-400 text-sm">Leadership & Discipline Training</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-laptop-code text-purple-500 mt-1 mr-3"></i>
+                            <div>
+                                <h5 class="text-white font-bold">Member, College Coding Club</h5>
+                                <p class="text-gray-400 text-sm">Weekly Challenges & Workshops</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projects -->
+            <h3 class="text-2xl font-bold text-white mb-6 flex items-center"><i class="fas fa-project-diagram text-teal-400 mr-3"></i> Featured Projects</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="glass-card p-6 rounded-xl border-l-4 border-teal-500">
+                    <div class="flex justify-between items-start mb-4">
+                        <h4 class="text-xl font-bold text-white">Scientific Calculator</h4>
+                        <span class="text-xs bg-gray-700 px-2 py-1 rounded text-gray-300">C Language</span>
+                    </div>
+                    <p class="text-gray-400 mb-4">A command-line based tool to perform complex trigonometric and logarithmic calculations with high precision.</p>
+                </div>
+                <div class="glass-card p-6 rounded-xl border-l-4 border-teal-500">
+                    <div class="flex justify-between items-start mb-4">
+                        <h4 class="text-xl font-bold text-white">Personal Portfolio</h4>
+                        <span class="text-xs bg-gray-700 px-2 py-1 rounded text-gray-300">HTML/CSS</span>
+                    </div>
+                    <p class="text-gray-400 mb-4">Designed a static personal website to showcase school achievements, hobbies, and technical growth.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTACT SECTION (WhatsApp Logic) -->
+    <div id="contact" class="page-section flex items-center justify-center">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-0 md:gap-12 glass-card rounded-2xl overflow-hidden">
+                
+                <!-- Info Side -->
+                <div class="bg-teal-900/40 p-10 flex flex-col justify-center">
+                    <h2 class="text-3xl font-bold text-white mb-6">Let's Connect</h2>
+                    <p class="text-gray-300 mb-8">
+                        Interested in collaborating on a project or have a question? 
+                        Fill out the form to send me a direct message on WhatsApp.
+                    </p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-full bg-teal-500/20 flex items-center justify-center text-teal-400 mr-4">
+                                <i class="fas fa-phone-alt"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-400">Phone</p>
+                                <p class="text-white font-mono">+91 70190 66284</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-full bg-teal-500/20 flex items-center justify-center text-teal-400 mr-4">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-400">Email</p>
+                                <p class="text-white font-mono">rishabrsalian3@gmail.com</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-full bg-teal-500/20 flex items-center justify-center text-teal-400 mr-4">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-400">Location</p>
+                                <p class="text-white">Mangaluru, Karnataka, India</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Side -->
+                <div class="p-10 bg-black/20">
+                    <h3 class="text-xl font-bold text-white mb-6">Send WhatsApp Message</h3>
+                    <form id="whatsappForm" onsubmit="sendToWhatsApp(event)" class="space-y-6">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-400 mb-2">Your Name</label>
+                            <input type="text" id="name" required class="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-colors" placeholder="John Doe">
+                        </div>
+                        
+                        <div>
+                            <label for="message" class="block text-sm font-medium text-gray-400 mb-2">Message</label>
+                            <textarea id="message" rows="4" required class="w-full bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-colors" placeholder="Hi Rishab, I'd like to discuss..."></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg flex items-center justify-center transition-all transform hover:scale-[1.02]">
+                            <i class="fab fa-whatsapp text-xl mr-2"></i> Send via WhatsApp
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /* --- NAVIGATION LOGIC --- */
+        function navigateTo(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show target section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Update Navigation Links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active-link');
+                link.classList.remove('text-white');
+                link.classList.add('text-gray-300');
+            });
+            
+            const activeLink = document.getElementById('nav-' + sectionId);
+            if(activeLink) {
+                activeLink.classList.add('active-link');
+                activeLink.classList.add('text-white');
+                activeLink.classList.remove('text-gray-300');
+            }
+            
+            // Scroll to top
+            window.scrollTo(0,0);
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        /* --- WHATSAPP LOGIC --- */
+        function sendToWhatsApp(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const message = document.getElementById('message').value;
+            
+            // Format for WhatsApp API
+            // Using %0A for new lines
+            const formattedText = `*New Inquiry from Portfolio Site*%0A%0A*Name:* ${name}%0A*Message:* ${message}`;
+            
+            // Your number from resume
+            const phoneNumber = "917019066284"; 
+            
+            const url = `https://wa.me/${phoneNumber}?text=${formattedText}`;
+            
+            // Open in new tab
+            window.open(url, '_blank');
+        }
+
+        /* --- THREE.JS BACKGROUND EFFECTS --- */
+        const initThreeJS = () => {
+            const container = document.getElementById('canvas-container');
+            
+            // Scene
+            const scene = new THREE.Scene();
+            
+            // Camera
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 30;
+
+            // Renderer
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Particles
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 1500;
+            
+            const posArray = new Float32Array(particlesCount * 3);
+            
+            for(let i = 0; i < particlesCount * 3; i++) {
+                // Random positions within a range
+                posArray[i] = (Math.random() - 0.5) * 60; 
+            }
+            
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            
+            // Material
+            const material = new THREE.PointsMaterial({
+                size: 0.1,
+                color: 0x00ffcc,
+                transparent: true,
+                opacity: 0.8,
+            });
+            
+            // Mesh
+            const particlesMesh = new THREE.Points(particlesGeometry, material);
+            scene.add(particlesMesh);
+
+            // Geometric Shapes (Wireframe Icosahedron)
+            const geometry = new THREE.IcosahedronGeometry(10, 1);
+            const wireframe = new THREE.WireframeGeometry(geometry);
+            const line = new THREE.LineSegments(wireframe);
+            line.material.depthTest = false;
+            line.material.opacity = 0.15;
+            line.material.transparent = true;
+            line.material.color = new THREE.Color(0x00ffcc);
+            scene.add(line);
+
+            // Mouse Interaction
+            let mouseX = 0;
+            let mouseY = 0;
+            
+            document.addEventListener('mousemove', (event) => {
+                mouseX = event.clientX;
+                mouseY = event.clientY;
+            });
+
+            // Handle Resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            // Animation Loop
+            const clock = new THREE.Clock();
+
+            const animate = () => {
+                requestAnimationFrame(animate);
+                const elapsedTime = clock.getElapsedTime();
+
+                // Rotate entire system slightly
+                particlesMesh.rotation.y = elapsedTime * 0.05;
+                line.rotation.x = elapsedTime * 0.05;
+                line.rotation.y = elapsedTime * 0.05;
+
+                // Parallax effect based on mouse
+                const targetX = mouseX * 0.001;
+                const targetY = mouseY * 0.001;
+
+                particlesMesh.rotation.x += 0.05 * (targetY - particlesMesh.rotation.x);
+                particlesMesh.rotation.y += 0.05 * (targetX - particlesMesh.rotation.y);
+
+                renderer.render(scene, camera);
+            };
+
+            animate();
+        }
+
+        // Initialize 3D when DOM is ready
+        document.addEventListener('DOMContentLoaded', initThreeJS);
+
+    </script>
+</body>
+</html>
